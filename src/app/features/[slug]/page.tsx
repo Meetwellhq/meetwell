@@ -11,6 +11,7 @@ import {
   StarterPreview,
 } from "@/components/marketing/card-preview";
 import { GoodToKnow } from "@/components/marketing/good-to-know";
+import { IcebreakerVideo } from "@/components/marketing/icebreaker-video";
 import { Journey, Panel } from "@/components/marketing/landing";
 import { MoreFeatures } from "@/components/marketing/more-features";
 import { SiteFooter } from "@/components/marketing/site-footer";
@@ -94,9 +95,16 @@ export default async function FeaturePage({ params }: PageProps<"/features/[slug
                 </ButtonLink>
               </div>
             </div>
-            <div className="relative flex min-h-[24rem] items-center justify-center overflow-hidden rounded-[1.25rem] bg-sage p-4 pb-20 sm:min-h-[28rem] sm:p-10 sm:pb-20">
-              <Visual slug={feature.slug} qr={qr} />
-            </div>
+            {feature.slug === "icebreaker" ? (
+              // The demo video brings its own sage ground, so it is the panel.
+              <div className="flex justify-center">
+                <IcebreakerVideo />
+              </div>
+            ) : (
+              <div className="relative flex min-h-[24rem] items-center justify-center overflow-hidden rounded-[1.25rem] bg-sage p-4 pb-20 sm:min-h-[28rem] sm:p-10 sm:pb-20">
+                <Visual slug={feature.slug} qr={qr} />
+              </div>
+            )}
           </div>
         </Panel>
 
