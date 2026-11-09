@@ -298,7 +298,8 @@ every migration.
 - **Nightly clean-up**: `pg_cron` job `purge-profile-events` (03:00 UTC) deletes engagement
   events older than 13 months, as the Privacy notice promises.
 - **Legal**: `/terms` and `/privacy`, written for Nigerian law (Constitution s.37, NDPA 2023,
-  FCCPA 2018). Not yet reviewed by a lawyer. Run by **Meet Well Limited (RC 9952279)**, incorporated
+  FCCPA 2018). The Terms are the lawyer-reviewed text (effective 28 October 2026), word for word; how they
+  are laid out is in [LEGAL_STYLE.md](LEGAL_STYLE.md). Privacy is not yet lawyer-reviewed. Run by **Meet Well Limited (RC 9952279)**, incorporated
   21 October 2026 (`COMPANY_NAME`, `COMPANY_RC` in `src/lib/config.ts`; shown in the footer, Terms, Privacy).
 
 ## Test database
@@ -374,7 +375,7 @@ does not remove that. Revoke from `anon` explicitly for anything visitors must n
 
 - **Event pages built** (24 Oct 2026, partners step 3; see Partners above). Next: create ThinkUX's real event and add its speakers.
 - Talk to the first invited users; invite the next batch from /admin.
-- Lawyer review of Terms and Privacy.
+- Lawyer review of Privacy (Terms done, 28 Oct 2026).
 - Optional: delete meetwell.me from ImprovMX (no longer used).
 - Ideas waiting on user feedback: printable QR card, simpler onboarding, stats on each
   user's own dashboard, paid plans (e.g. Paystack).
