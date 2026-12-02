@@ -1,0 +1,44 @@
+<!--
+  Supabase → Authentication → Emails → Templates → "Confirm signup".
+  Subject: Confirm your email to finish joining Meetwell
+  Paste everything below this comment into the message body. The link uses
+  token_hash so it works on any device or email app (see README → email templates).
+-->
+<div style="font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;color:#1c1c1a;font-size:16px;line-height:1.65">
+  <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse">
+    <tr>
+      <td style="padding-right:10px;vertical-align:middle">
+        <img src="https://meetwell.me/email/logo.png" width="32" height="32" alt="" style="display:block;width:32px;height:32px;border:0">
+      </td>
+      <td style="vertical-align:middle;font-size:19px;font-weight:700;color:#1f4d3f">Meetwell</td>
+    </tr>
+  </table>
+
+  <p style="margin:28px 0 0;font-size:22px;font-weight:600;line-height:1.3;color:#141413">Confirm your email</p>
+  <p style="margin:12px 0 0">You're one tap away from your Meetwell card. Confirm that {{ .Email }} is your email address and we'll take you straight to setting up your card.</p>
+
+  <p style="margin:28px 0">
+    <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email" style="display:inline-block;background:#1f4d3f;color:#ffffff;text-decoration:none;font-weight:600;padding:13px 24px;border-radius:8px">Confirm my email</a>
+  </p>
+
+  <p style="margin:0;color:#5c5c57;font-size:14px">Setting up your card takes about two minutes: add a photo, your title and how people can reach you, and you'll get your own QR code to share.</p>
+
+  <p style="margin:20px 0 0;color:#5c5c57;font-size:14px">The button not working? Copy this link into your browser:<br>
+    <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email" style="color:#1f4d3f;word-break:break-all">{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=email</a>
+  </p>
+
+  <p style="margin:20px 0 0;color:#5c5c57;font-size:14px">Didn't sign up for Meetwell? Just ignore this email. Without your confirmation, the account can't be used.</p>
+
+  <p style="margin:28px 0 0">Rasheed<br><span style="color:#5c5c57">Founder, Meetwell</span></p>
+
+  <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:28px;border-collapse:collapse">
+    <tr>
+      <td style="padding-right:12px;vertical-align:middle;font-size:13px;color:#5c5c57">Follow Meetwell</td>
+      <td style="padding-right:8px;vertical-align:middle"><a href="https://www.linkedin.com/company/meet-well-me" style="text-decoration:none"><img src="https://meetwell.me/email/social-linkedin.png" width="24" height="24" alt="LinkedIn" style="display:block;width:24px;height:24px;border:0"></a></td>
+      <td style="padding-right:8px;vertical-align:middle"><a href="https://www.instagram.com/trymeetwell" style="text-decoration:none"><img src="https://meetwell.me/email/social-instagram.png" width="24" height="24" alt="Instagram" style="display:block;width:24px;height:24px;border:0"></a></td>
+      <td style="padding-right:8px;vertical-align:middle"><a href="https://x.com/trymeetwell" style="text-decoration:none"><img src="https://meetwell.me/email/social-x.png" width="24" height="24" alt="X" style="display:block;width:24px;height:24px;border:0"></a></td>
+      <td style="padding-right:8px;vertical-align:middle"><a href="https://www.youtube.com/@trymeetwell" style="text-decoration:none"><img src="https://meetwell.me/email/social-youtube.png" width="24" height="24" alt="YouTube" style="display:block;width:24px;height:24px;border:0"></a></td>
+    </tr>
+  </table>
+  <p style="margin:16px 0 0;color:#8a8a84;font-size:12px">Meet Well Limited · Lagos, Nigeria · <a href="https://meetwell.me" style="color:#8a8a84">meetwell.me</a> · Questions? <a href="mailto:support@meetwell.me" style="color:#8a8a84">support@meetwell.me</a></p>
+</div>

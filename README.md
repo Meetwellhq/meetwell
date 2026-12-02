@@ -46,6 +46,10 @@ Supabase's default links only finish signing in on the browser that started sign
 
 (`RedirectTo` already contains `/auth/callback?next=…` from the app.)
 
+The full Meetwell-branded templates (subject and HTML, already using the `token_hash` links) are in
+`supabase/templates/`: `confirm-signup.html` ("Confirm signup") and `reset-password.html` ("Reset password").
+Paste them into Supabase whenever they change.
+
 ### Optional: event retention
 Engagement events are meant to be kept for 13 months. With the `pg_cron` extension enabled:
 ```sql
