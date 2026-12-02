@@ -22,6 +22,9 @@ export function linkName(value: string) {
 export const isEventSlug = (value: unknown): value is string =>
   typeof value === "string" && EVENT_SLUG.test(value) && !value.includes("--");
 
+/** Remembers the event a visitor came from for 30 days, so a later sign-up counts for it (event stats). */
+export const EVENT_COOKIE = "mw_event";
+
 export const eventPath = (slug: string) => `/e/${slug}`;
 
 /** A speaker's card, opened from the event (keeps the event for payments). */

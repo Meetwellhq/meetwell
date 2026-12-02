@@ -2,6 +2,7 @@ import { ArrowUpRight, CalendarDays, Download, MapPin, MessageCircle } from "luc
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { EventTracker } from "@/components/events/event-tracker";
 import { SiteFooter } from "@/components/marketing/site-footer";
 import { SiteHeader } from "@/components/marketing/site-header";
 import { Avatar } from "@/components/ui/avatar";
@@ -22,8 +23,9 @@ export async function generateMetadata({ params }: PageProps<"/e/[slug]">): Prom
   return { title: event.name, description, openGraph: { title: event.name, description } };
 }
 
-export default async function EventPage({ params }: PageProps<"/e/[slug]">) {
+export default async function EventPage({ params, searchParams }: PageProps<"/e/[slug]">) {
   const { slug } = await params;
+  const { src } = await searchParams;
   if (!isSupabaseConfigured()) notFound();
   const found = await getPublicEvent(slug);
   if (!found) notFound();
@@ -35,6 +37,7 @@ export default async function EventPage({ params }: PageProps<"/e/[slug]">) {
 
   return (
     <div className="light-only flex min-h-full flex-col bg-surface-2">
+      <EventTracker event={event.slug} kind={src === "qr" ? "page_scan" : "page_view"} />
       <SiteHeader signedIn={signedIn} />
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-16 px-4 py-6 sm:px-6 sm:py-10 lg:gap-[100px]">
         <section className="grid gap-8 rounded-[1.5rem] bg-surface p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center">

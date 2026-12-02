@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddEventPanel, EventCard, type AdminEvent, type SpeakerCardSummary } from "@/components/admin/events-admin";
+import { readEventStats } from "@/lib/event-stats";
 import type { SpeakerInvite } from "@/lib/speaker-invites";
 import { CopyPartnerLink } from "@/components/dashboard/copy-partner-link";
 import { Avatar } from "@/components/ui/avatar";
@@ -45,6 +46,7 @@ type PartnerEvent = {
   speaker_list?: AdminEvent["speakers"];
   invites?: SpeakerInvite[];
   cards?: SpeakerCardSummary[];
+  stats?: AdminEvent["stats"];
 };
 
 /** The shape the shared event card takes. Partners don't see payment amounts. */
@@ -59,6 +61,7 @@ const asCard = (e: PartnerEvent): AdminEvent => ({
   speakers: e.speaker_list ?? [],
   invites: e.invites,
   cards: e.cards,
+  stats: e.stats,
   payments: 0,
   revenue_kobo: 0,
 });
@@ -87,14 +90,16 @@ export default async function PartnerPage() {
   ]);
   const allEvents = await Promise.all(
     ((eventRows ?? []) as PartnerEvent[]).map(async (e) => {
-      const [{ data: invites, error: inviteError }, { data: cards, error: cardsError }] = await Promise.all([
+      const [{ data: invites, error: inviteError }, { data: cards, error: cardsError }, { data: stats }] = await Promise.all([
         supabase.rpc("event_speaker_invites_list", { p_event_slug: e.slug }),
         supabase.rpc("event_speaker_cards_list", { p_event_slug: e.slug }),
+        supabase.rpc("event_stats", { p_event_slug: e.slug }),
       ]);
       return {
         ...e,
         invites: inviteError ? undefined : ((invites ?? []) as SpeakerInvite[]),
         cards: cardsError ? undefined : ((cards ?? []) as SpeakerCardSummary[]),
+        stats: readEventStats(stats) ?? undefined,
       };
     }),
   );

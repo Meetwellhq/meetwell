@@ -231,6 +231,13 @@ every migration.
   access-code check and supplies the code when it was left out); making the card adds them to the event
   (`profiles_join_speaker_invites`). Teams see their list's status (waiting, invited, no card yet, joined) and can cancel
   an invite (its code stops working).
+- **Event stats** (`20261223000000_event_stats.sql`, `src/lib/event-stats.ts`, `EventStatsPanel`, `EventTracker`,
+  `recordEventActivity` in `src/lib/event-activity.ts`): a "How it's going" panel on each event card (admin and Partner
+  tab, `event_stats()`): event page visits (and QR scans), speaker cards opened from the event (and badge scans), Save
+  contact taps, sign-ups after visiting (and how many published a card), speakers with a photo, conversations started
+  from the page, and the 5 most popular speakers. Counts are anonymous (`event_activity`, kept 13 months by the nightly
+  clean-up). Visiting an event page or a speaker's card from it sets the `mw_event` cookie (30 days); `signUp` passes it
+  as `via_event` and the `auth_users_z_event_signup` trigger records it in `event_signups`. Listed in the Privacy notice.
 - **Speaker cards (no account)** (`20261218000000_speaker_cards.sql`, `src/lib/speaker-cards.ts`, `SpeakerCardsUpload` in
   `events-admin.tsx`, pages `/s/<slug>`, `/s/<slug>/vcard`, `/s/remove?t=`): a partner's team (or admin) uploads a CSV of
   speakers (template on the card; Excel/Sheets "Save as CSV"); each becomes a public card shown on the event page after

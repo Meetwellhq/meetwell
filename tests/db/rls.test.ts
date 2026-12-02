@@ -2656,3 +2656,56 @@ describe("deleting a partner", () => {
     expect((await db.query("select 1 from public.partners where id = $1", [id])).rows).toHaveLength(1);
   });
 });
+
+describe("event stats", () => {
+  const TEAM = "5c5c5c5c-5c5c-5c5c-5c5c-5c5c5c5c5c5c"; // on ThinkUX's team; card-summit is theirs ("speaker cards")
+  const JOINER = "9e9e9e9e-9e9e-9e9e-9e9e-9e9e9e9e9e9e";
+  const rec = (kind: string, card: string | null = null, cardKind: string | null = null, event = "card-summit") =>
+    as(null, "select public.record_event_activity($1, $2, $3, $4)", [event, kind, card, cardKind]);
+
+  it("counts visits, scans and saves only for the event's own speakers", async () => {
+    await expect(as(null, "select * from public.event_activity")).rejects.toThrow(/permission denied/);
+    await rec("page_view");
+    await rec("page_view");
+    await rec("page_scan");
+    await rec("card_view", "partner-speaker", "member");
+    await rec("card_scan", "no-email-speaker", "card");
+    await rec("card_save", "no-email-speaker", "card");
+    // Not this event's speaker, wrong kind, unknown event, made-up kind: ignored.
+    await rec("card_view", "femi-adebayo", "card");
+    await rec("card_view", "partner-speaker", "card");
+    await rec("page_view", null, null, "no-such-event");
+    await rec("delete_everything");
+    expect((await db.query("select count(*)::int as n from public.event_activity")).rows).toEqual([{ n: 6 }]);
+  });
+
+  it("records who signed up after visiting the event", async () => {
+    await db.exec("insert into public.access_codes (code, max_uses) values ('EVENT-JOIN', 1)");
+    await db.query("insert into auth.users (id, email, raw_user_meta_data) values ($1, 'joiner@test', $2)", [
+      JOINER, JSON.stringify({ access_code: "EVENT-JOIN", via_event: "Card-Summit" }),
+    ]);
+    const [meta] = (await db.query<{ m: Record<string, unknown> }>("select raw_user_meta_data as m from auth.users where id = $1", [JOINER])).rows;
+    expect(meta.m.via_event).toBeUndefined();
+    // An unknown event never blocks a sign-up.
+    await db.exec("insert into public.access_codes (code, max_uses) values ('EVENT-JOIN-2', 1)");
+    await db.query("insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'joiner2@test', $1)", [
+      JSON.stringify({ access_code: "EVENT-JOIN-2", via_event: "nope" }),
+    ]);
+    await as(JOINER, "insert into public.profiles (user_id, slug, full_name, status) values ($1, 'event-joiner', 'Event Joiner', 'published')", [JOINER]);
+  });
+
+  it("shows the numbers to the event's team and admins only", async () => {
+    await expect(as(null, "select public.event_stats('card-summit')")).rejects.toThrow(/permission denied/);
+    await expect(as(BOB, "select public.event_stats('card-summit')")).rejects.toThrow(/Not allowed/);
+    const [{ s }] = await as<{ s: Record<string, unknown> }>(TEAM, "select public.event_stats('card-summit') as s");
+    expect(s).toMatchObject({
+      page_views: 2, page_scans: 1, card_views: 1, card_scans: 1, saves: 1, signups: 1, signups_published: 1,
+    });
+    expect(s.top).toEqual([
+      { name: "No Email Speaker", kind: "card", opens: 0, scans: 1, saves: 1 },
+      { name: "Test Person", kind: "member", opens: 1, scans: 0, saves: 0 },
+    ]);
+    const [{ a }] = await as<{ a: { page_views: number } }>(ALICE, "select public.event_stats('card-summit') as a");
+    expect(a.page_views).toBe(2);
+  });
+});

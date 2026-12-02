@@ -1,8 +1,10 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getSiteUrl, SIGNUPS_OPEN } from "../config";
+import { EVENT_COOKIE, isEventSlug } from "../events";
 import { MENTOR_MIN_YEARS } from "../matching/constants";
 import { sendWaitlistEmail } from "../email";
 import { limitByClient } from "../rate-limit";
@@ -133,6 +135,9 @@ export async function signUp(_: AuthFormState, formData: FormData): Promise<Auth
     meta.experience_years = years;
   }
   if (savedCards.length) meta.saved_cards = savedCards;
+  // Came from an event page or a speaker's card at one: counts in that event's stats.
+  const viaEvent = (await cookies()).get(EVENT_COOKIE)?.value;
+  if (isEventSlug(viaEvent)) meta.via_event = viaEvent;
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,

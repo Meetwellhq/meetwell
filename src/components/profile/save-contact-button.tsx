@@ -4,6 +4,7 @@ import { UserRoundPlus } from "lucide-react";
 import { useState } from "react";
 import { buttonClass } from "@/components/ui/button";
 import type { PublicProfile } from "@/lib/profiles/types";
+import { trackEvent } from "@/components/events/event-tracker";
 import { track } from "./tracking";
 
 /**
@@ -17,11 +18,14 @@ export function SaveContactButton({
   profile,
   href,
   trackSlug = profile.slug,
+  eventSave = null,
 }: {
   profile: Pick<PublicProfile, "slug" | "fullName">;
   /** Speaker cards download from /s/<slug>/vcard and aren't counted. */
   href?: string;
   trackSlug?: string | null;
+  /** Opened from an event: the tap also counts in that event's stats. */
+  eventSave?: { event: string; cardKind: "member" | "card" } | null;
 }) {
   const [androidHint, setAndroidHint] = useState(false);
   const firstName = profile.fullName.split(/\s+/)[0];
@@ -33,6 +37,7 @@ export function SaveContactButton({
         className={buttonClass({ size: "lg", className: "w-full" })}
         onClick={() => {
           track(trackSlug, "save_contact");
+          if (eventSave) trackEvent({ event: eventSave.event, kind: "card_save", card: profile.slug, cardKind: eventSave.cardKind });
           if (/android/i.test(navigator.userAgent)) setAndroidHint(true);
         }}
       >

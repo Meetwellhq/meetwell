@@ -144,6 +144,11 @@ export default function PrivacyPage() {
             interest in running a safe, working product.
           </li>
           <li>
+            <strong>To show event organisers how their event page did</strong>: anonymous counts of visits, QR scans,
+            speaker cards opened and contacts saved, and how many people joined {APP_NAME} after visiting. Organisers
+            never see who visited or who joined through their page.
+          </li>
+          <li>
             <strong>To recommend people for you to meet (Spark)</strong>, only if you turn it on. We
             compare your matching details, job title and bio with other members who also turned it on, and use AI to
             choose a match and explain why. When you&apos;re recommended to someone, they see your public card and the
@@ -277,7 +282,8 @@ export default function PrivacyPage() {
           you open cards without an account, your browser keeps a short list of them on your phone so you can bring
           them along when you sign up. If you add {APP_NAME} to your home screen, your phone also keeps a simple
           &ldquo;you&apos;re offline&rdquo; page, and remembers if you closed the install message. Neither holds personal data.
-          You can clear it anytime by clearing your browser&apos;s site data.
+          You can clear it anytime by clearing your browser&apos;s site data. If you open an event page, one more cookie
+          remembers which event for 30 days, so a sign-up can count towards that event&apos;s totals.
         </p>
       </section>
 

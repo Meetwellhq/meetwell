@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { EventTracker } from "@/components/events/event-tracker";
 import { ProfileView } from "@/components/profile/profile-view";
 import { ViewTracker } from "@/components/profile/tracking";
 import { isSupabaseConfigured } from "@/lib/config";
@@ -40,6 +41,7 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
   const [{ data: offerRows }, user] = await Promise.all([supabase.rpc("mentor_offer", { p_slug: profile.slug }), getCurrentUser()]);
   const offer = ((offerRows ?? []) as { price_kobo: number; first_name: string }[])[0];
   const source = src === "qr" ? "qr" : "link";
+  const eventSlug = isEventSlug(event) ? event : null;
   // Logged in: is this their own card? (Only owners can read their own profile row.)
   let viewer: Viewer = "visitor";
   if (user) {
@@ -50,12 +52,15 @@ export default async function PublicProfilePage({ params, searchParams }: PagePr
   return (
     <main className="flex-1 px-4 py-6 sm:py-12">
       <ViewTracker slug={profile.slug} source={source} />
+      {eventSlug && viewer !== "owner" && (
+        <EventTracker event={eventSlug} kind={source === "qr" ? "card_scan" : "card_view"} card={profile.slug} cardKind="member" />
+      )}
       <ProfileView
         profile={profile}
         offer={offer ? { priceKobo: offer.price_kobo, firstName: offer.first_name } : null}
         viewer={viewer}
         source={source}
-        eventSlug={isEventSlug(event) ? event : null}
+        eventSlug={eventSlug}
       />
     </main>
   );

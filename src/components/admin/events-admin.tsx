@@ -3,6 +3,7 @@
 import { Download, ExternalLink, Eye, EyeOff, FileSpreadsheet, ImagePlus, Pencil, Send, Trash2, Upload, X } from "lucide-react";
 import { startTransition, useActionState, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { resizeToSquareJpeg } from "@/components/editor/avatar-upload";
+import { EventStatsPanel } from "@/components/events/event-stats-panel";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -33,6 +34,7 @@ import {
 } from "@/lib/partners/actions";
 import { isDrivePhoto, matchPhotos, MAX_SPEAKER_CARDS, parseSpeakerSheet, SPEAKER_SHEET_TEMPLATE, type SpeakerCardInput } from "@/lib/speaker-cards";
 import { createClient } from "@/lib/supabase/client";
+import type { EventStats } from "@/lib/event-stats";
 import { INVITE_STATUS, MAX_SPEAKER_INVITES, parseSpeakerList, type SpeakerInvite } from "@/lib/speaker-invites";
 
 /**
@@ -62,6 +64,8 @@ export type AdminEvent = {
   invites?: SpeakerInvite[];
   /** Speaker cards added from a spreadsheet (no account); undefined hides the section. */
   cards?: SpeakerCardSummary[];
+  /** Visits, scans, saves and sign-ups (event_stats); undefined hides the panel. */
+  stats?: EventStats;
 };
 
 export type SpeakerCardSummary = {
@@ -835,6 +839,7 @@ export function EventCard({
         </p>
       )}
       {note && <p className="text-sm text-ink-2">{note}</p>}
+      {event.stats && <EventStatsPanel stats={event.stats} />}
 
       <div className="flex flex-col gap-2">
         <p className="text-sm font-medium text-ink">Speakers ({event.speakers.length})</p>

@@ -89,6 +89,13 @@ export function ProfileView({ profile, preview = false, offer = null, viewer = "
             <SaveContactButton
               profile={profile}
               {...(speakerCard ? { href: `/s/${profile.slug}/vcard`, trackSlug: null } : {})}
+              eventSave={
+                speakerCard
+                  ? { event: speakerCard.eventSlug, cardKind: "card" }
+                  : eventSlug && viewer !== "owner"
+                    ? { event: eventSlug, cardKind: "member" }
+                    : null
+              }
             />
           )}
           {offer && !preview && (
