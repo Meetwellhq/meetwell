@@ -63,7 +63,7 @@ export default async function JoinPage({ searchParams }: PageProps<"/join">) {
 }
 
 /**
- * Sign-up through a partner's link (an event platform such as ThinkUX). The
+ * Sign-up through a partner's link (an event organiser). The
  * link works as an invite, and the partner can see that this person joined
  * through them, with their public card.
  */

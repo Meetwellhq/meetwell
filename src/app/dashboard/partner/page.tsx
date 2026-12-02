@@ -67,7 +67,7 @@ const asCard = (e: PartnerEvent): AdminEvent => ({
 });
 
 /**
- * For a partner's team (an event platform such as ThinkUX): their invite link
+ * For a partner's team (an event organiser): their invite link
  * and everyone who joined Meetwell through it. Public card details only.
  */
 export default async function PartnerPage() {

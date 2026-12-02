@@ -195,7 +195,7 @@ every migration.
   trigger; anything left is imported on the next dashboard visit (`DeviceCardsImporter`). Owners see members (with a
   card) who saved them (`who_saved_me`). "Export all" downloads one .vcf (`/dashboard/contacts/export`).
 - **Partners (step 1: links and tracking)**: `/admin/partners` lists every partner; `/admin/partners/[slug]` shows one (link, team, mentors they invited, everyone else; `admin_partner_people`, `20261120000000_admin_partner_people.sql`). Tables in `20261119000000_partners.sql`. An event platform
-  (first: ThinkUX) gets `/join?partner=<slug>`, which works as an invite (up to `max_signups`, 200 by default) and
+  (now: Haut Technology; ThinkUX was the first, partnership ended 2 Dec 2026) gets `/join?partner=<slug>`, which works as an invite (up to `max_signups`, 200 by default) and
   records the account in `partner_signups` for good (checked in `enforce_access_code`). Partner links are for 4+ years only: the join form asks for years, `signUp` and the trigger refuse under 4 (`20261122000000_partner_min_years.sql`), and onboarding fills the years in from sign-up. Rasheed gives the partner's
   team access by email (`admin_add_partner_member`; they need an account); they get a "Partner" tab
   (`/dashboard/partner`, `my_partners`, `partner_people`) showing who joined: public card details only once
@@ -376,7 +376,7 @@ does not remove that. Revoke from `anon` explicitly for anything visitors must n
   Refund records: set `payments.status = 'refunded'` and add a negative `credit_ledger` row (reason `refund`)
   rather than deleting real payments.
 
-- **Event pages built** (24 Oct 2026, partners step 3; see Partners above). Next: create ThinkUX's real event and add its speakers.
+- **Event pages built** (24 Oct 2026, partners step 3; see Partners above). The partnership with ThinkUX ended (2 Dec 2026); current partner: Haut Technology.
 - Talk to the first invited users; invite the next batch from /admin.
 - Lawyer review of Privacy (Terms done, 28 Oct 2026).
 - Optional: delete meetwell.me from ImprovMX (no longer used).
