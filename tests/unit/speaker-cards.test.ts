@@ -26,8 +26,7 @@ describe("parseSpeakerSheet", () => {
     expect(cards).toEqual([
       {
         name: "Ada Obi", email: "ada@example.com", title: "Head of Product", organization: "Acme",
-        bio: "Builds payments products for small businesses.", photo: null, phone: "+234 801 234 5678", whatsapp: "+234 801 234 5678",
-        show_phone: true, linkedin: "https://linkedin.com/in/adaobi", x: "https://x.com/adaobi", instagram: "https://www.instagram.com/adaobi",
+        bio: "Builds payments products for small businesses.", photo: null, linkedin: "https://linkedin.com/in/adaobi", x: "https://x.com/adaobi", instagram: "https://www.instagram.com/adaobi",
         facebook: null, tiktok: null, website: "https://acme.com/",
       },
     ]);
@@ -43,13 +42,14 @@ describe("parseSpeakerSheet", () => {
         "Tunde B,tunde@x.com,,,,,",
       ].join("\n"),
     );
-    expect(cards.map((c) => [c.name, c.email, c.title, c.organization, c.phone, c.x, c.show_phone])).toEqual([
-      ["Tunde Bello", "tunde@x.com", "Engineer", "Paystack", "0801 234 5678", "https://x.com/tunde", false],
-      ["Kemi", null, null, null, null, null, false],
+    expect(cards.map((c) => [c.name, c.email, c.title, c.organization, c.x])).toEqual([
+      ["Tunde Bello", "tunde@x.com", "Engineer", "Paystack", "https://x.com/tunde"],
+      ["Kemi", null, null, null, null],
     ]);
+    expect(cards.every((c) => !("phone" in c) && !("whatsapp" in c))).toBe(true);
     expect(problems).toEqual([
+      "Phone and WhatsApp numbers aren't used on speaker cards, so those columns were ignored.",
       'Kemi: "not-an-email" isn\'t an email address, so they won\'t get the email about their card.',
-      'Kemi: "call me" doesn\'t look like a phone number, so it was left out.',
       'Kemi: "https://facebook.com/kemi" isn\'t a link to their X profile, so it was left out.',
       "Row 4: no name, so it was skipped.",
       "Tunde B: tunde@x.com is listed twice, so the second one was skipped.",

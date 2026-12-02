@@ -2542,9 +2542,11 @@ describe("speaker cards", () => {
     expect(consent).toBe(4);
   });
 
-  it("shows cards publicly, with phone numbers only when marked", async () => {
+  it("shows cards publicly, never with the email, and never stores phone numbers from an upload", async () => {
     const [femi] = await as<Record<string, unknown>>(null, "select * from public.public_speaker_card('femi-adebayo')");
-    expect(femi).toMatchObject({ full_name: "Femi Adebayo", email: "femi@cards.test", phone: "+234 801 234 5678", event_name: "Card Summit", partner_name: "ThinkUX" });
+    expect(femi).toMatchObject({ full_name: "Femi Adebayo", email: null, phone: null, whatsapp: null, event_name: "Card Summit", partner_name: "ThinkUX" });
+    const stored = (await db.query("select email, phone, whatsapp, show_phone from public.speaker_cards where slug = 'femi-adebayo'")).rows;
+    expect(stored).toEqual([{ email: "femi@cards.test", phone: null, whatsapp: null, show_phone: false }]);
     const [zainab] = await as<Record<string, unknown>>(null, "select * from public.public_speaker_card('zainab-musa')");
     expect(zainab).toMatchObject({ phone: null, whatsapp: null, instagram: "https://instagram.com/zainab" });
     const list = await as<{ slug: string }>(null, "select slug from public.public_event_speaker_cards('card-summit')");
@@ -2590,7 +2592,7 @@ describe("speaker cards", () => {
     const contacts = (await db.query<{ type: string; is_public: boolean }>(
       "select m.type::text, m.is_public from public.contact_methods m join public.profiles p on p.id = m.profile_id where p.slug = 'femi-a' order by m.sort_order",
     )).rows;
-    expect(contacts).toEqual([{ type: "email", is_public: true }, { type: "phone", is_public: true }, { type: "whatsapp", is_public: true }]);
+    expect(contacts).toEqual([{ type: "email", is_public: false }]);
     const socials = (await db.query<{ platform: string }>(
       "select l.platform from public.social_links l join public.profiles p on p.id = l.profile_id where p.slug = 'femi-a' order by l.sort_order",
     )).rows.map((r) => r.platform);

@@ -192,7 +192,6 @@ export async function sendSpeakerCardEmails(rows: SpeakerCardRow[]) {
         partnerName: r.partner_name,
         code: r.code,
         removeToken: r.remove_token,
-        showPhone: r.show_phone,
       }),
       { from: organiserFromLine(r.partner_name, APP_NAME), replyTo: r.reply_to ?? SUPPORT_EMAIL },
     );

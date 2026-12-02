@@ -242,7 +242,10 @@ every migration.
   `events-admin.tsx`, pages `/s/<slug>`, `/s/<slug>/vcard`, `/s/remove?t=`): a partner's team (or admin) uploads a CSV of
   speakers (template on the card; Excel/Sheets "Save as CSV"); each becomes a public card shown on the event page after
   member speakers, with Save contact and a badge QR (`/e/<slug>/qr?card=`). The uploader must tick that every speaker
-  agreed (`consent_by`, `consent_at` kept). Phone/WhatsApp show only when "Show phone" is Yes. Anyone already a member
+  agreed (`consent_by`, `consent_at` kept). Only public details: the template has no phone/WhatsApp columns, the sheet
+  reader ignores them, and `add_speaker_cards` never stores them (`20261224000000_speaker_cards_public_only.sql`; older
+  cards keep any numbers they had, shown only where "show phone" was set, Rasheed's choice 2 Dec 2026). The email is kept
+  only to tell the speaker: never on the public card or vCard, and private on their account if they claim it. Anyone already a member
   is added with their own card instead. Each card with an email gets `speakerCardEmail` (see card, claim with a single-use
   code, remove in one click). Claiming = signing up with that code (it is a speaker invite marked as already emailed):
   the card's details fill the new profile's empty fields and the speaker card is deleted. Listed in the Privacy notice.

@@ -18,8 +18,9 @@ export const getSpeakerCard = cache(async (slug: string) => {
   const { data } = await (await createClient()).rpc("public_speaker_card", { p_slug: slug });
   const r = ((data ?? []) as Row[])[0];
   if (!r) return null;
+  // Never the email (only used to tell the speaker about the card). Phone and
+  // WhatsApp only on older cards marked "show phone"; new uploads have none.
   const contacts: PublicProfile["contacts"] = [];
-  if (r.email) contacts.push({ type: "email", value: r.email, label: null });
   if (r.phone) contacts.push({ type: "phone", value: r.phone, label: null });
   if (r.whatsapp) contacts.push({ type: "whatsapp", value: r.whatsapp, label: null });
   const socials: PublicProfile["socials"] = (["linkedin", "x", "instagram", "facebook", "tiktok"] as const)

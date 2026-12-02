@@ -1024,7 +1024,6 @@ export function speakerCardEmail(
     partnerName: string;
     code: string | null;
     removeToken: string;
-    showPhone: boolean;
   },
 ) {
   const where = [args.dates, args.venue].filter(Boolean).join(", ");
@@ -1037,9 +1036,7 @@ export function speakerCardEmail(
     before: [
       `Thank you for speaking at ${args.eventName} (${where}). We've made you a speaker card on ${args.appName}, using the details you shared with us, and it's on the event page with everyone else speaking.`,
       "People at the event can open your card from the event page or by scanning the QR code on your badge, save your contact in one tap and find you on social media afterwards.",
-      args.showPhone
-        ? "Your card shows your name, title, email, phone or WhatsApp number and social media links."
-        : "Your card shows your name, title, email and social media links. Your phone number isn't shown.",
+      "Your card shows your name, title and social media links. Your email and phone number aren't shown.",
     ],
     cta: { href: card, label: "See your card" },
     links: [

@@ -571,7 +571,8 @@ function SpeakerCardsUpload({ eventSlug, cards }: { eventSlug: string; cards: Sp
         <p className="mt-0.5 text-xs text-ink-2">
           Upload your speakers&apos; details and each one gets a card on the event page straight away: Save contact, their social
           media links and a QR code for their badge. No account needed. Fill in the template in Excel or Google Sheets and save it
-          as CSV. Phone and WhatsApp numbers only show for speakers marked &quot;Yes&quot; under Show phone. For photos, paste
+          as CSV. Only add details your speakers already share publicly: no phone or WhatsApp numbers. Their email is never
+          shown; we only use it to tell them about their card. For photos, paste
           Google Drive links (shared with &quot;Anyone with the link&quot;) in the Photo link column, or add the photo files below,
           each named after the speaker, like &quot;Ada Obi.jpg&quot;.
         </p>
@@ -614,7 +615,6 @@ function SpeakerCardsUpload({ eventSlug, cards }: { eventSlug: string; cards: Sp
           <p className="text-sm text-ink">
             <span className="font-medium">{sheet.file}</span>: {sheet.cards.length} {sheet.cards.length === 1 ? "speaker" : "speakers"}
             {", "}
-            {sheet.cards.filter((c) => c.show_phone && (c.phone || c.whatsapp)).length} with phone numbers shown,{" "}
             {sheet.cards.filter((c, i) => c.photo || matched?.matches.has(i)).length} with photos
           </p>
           <div className="flex flex-wrap items-center gap-2">
@@ -652,7 +652,7 @@ function SpeakerCardsUpload({ eventSlug, cards }: { eventSlug: string; cards: Sp
                   ) : null}
                 </span>
                 <span className="truncate text-xs text-ink-3">
-                  {[[c.title, c.organization].filter(Boolean).join(", "), c.email, c.show_phone && (c.phone || c.whatsapp) ? "phone shown" : null,
+                  {[[c.title, c.organization].filter(Boolean).join(", "), c.email,
                     [c.linkedin && "LinkedIn", c.x && "X", c.instagram && "Instagram", c.facebook && "Facebook", c.tiktok && "TikTok"].filter(Boolean).join(", ")]
                     .filter(Boolean)
                     .join(" · ")}

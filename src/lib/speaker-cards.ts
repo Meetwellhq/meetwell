@@ -11,9 +11,6 @@ export type SpeakerCardInput = {
   organization: string | null;
   bio: string | null;
   photo: string | null;
-  phone: string | null;
-  whatsapp: string | null;
-  show_phone: boolean;
   linkedin: string | null;
   x: string | null;
   instagram: string | null;
@@ -25,15 +22,18 @@ export type SpeakerCardInput = {
 /** At most this many in one upload (the database takes 300 per call and 1,000 per event). */
 export const MAX_SPEAKER_CARDS = 1000;
 
-/** The columns of the template, in order. */
+/**
+ * The columns of the template, in order. Only details a speaker already shares
+ * publicly, plus their email, which is never shown: it's only used to tell them
+ * about their card. No phone or WhatsApp numbers.
+ */
 export const SPEAKER_SHEET_COLUMNS = [
-  "Name", "Email", "Job title", "Company", "Phone", "WhatsApp", "Show phone", "LinkedIn", "X", "Instagram", "Facebook",
-  "TikTok", "Website", "Photo link", "Bio",
+  "Name", "Email", "Job title", "Company", "LinkedIn", "X", "Instagram", "Facebook", "TikTok", "Website", "Photo link", "Bio",
 ] as const;
 
 export const SPEAKER_SHEET_TEMPLATE = [
   SPEAKER_SHEET_COLUMNS.join(","),
-  "Ada Obi,ada@example.com,Head of Product,Acme,+234 801 234 5678,+234 801 234 5678,Yes,linkedin.com/in/adaobi,@adaobi,@adaobi,,,acme.com,,Builds payments products for small businesses.",
+  "Ada Obi,ada@example.com,Head of Product,Acme,linkedin.com/in/adaobi,@adaobi,@adaobi,,,acme.com,,Builds payments products for small businesses.",
 ].join("\r\n");
 
 type Field = keyof SpeakerCardInput;
@@ -44,9 +44,6 @@ const HEADERS: [RegExp, Field][] = [
   [/^company$|^organi[sz]ation$|^employer$/, "organization"],
   [/^bio$|^about$|^short bio$/, "bio"],
   [/^photo( link| url)?$|^picture$|^headshot( link| url)?$|^image( link| url)?$/, "photo"],
-  [/^(phone|mobile)( number)?$/, "phone"],
-  [/^whats ?app( number)?$/, "whatsapp"],
-  [/^show (phone|number)s?$|^share phone$|^phone public$/, "show_phone"],
   [/^linked ?in$/, "linkedin"],
   [/^x$|^twitter$|^x ?\/ ?twitter$|^twitter ?\/ ?x$/, "x"],
   [/^instagram$|^ig$/, "instagram"],
@@ -55,10 +52,11 @@ const HEADERS: [RegExp, Field][] = [
   [/^website$|^web$|^site$|^url$/, "website"],
 ];
 
-const fieldFor = (header: string): Field | null => {
-  const h = header.toLowerCase().replace(/[^a-z0-9/ ]/g, "").replace(/\s+/g, " ").trim();
-  return HEADERS.find(([re]) => re.test(h))?.[1] ?? null;
-};
+const tidyHeader = (header: string) => header.toLowerCase().replace(/[^a-z0-9/ ]/g, "").replace(/\s+/g, " ").trim();
+const fieldFor = (header: string): Field | null => HEADERS.find(([re]) => re.test(tidyHeader(header)))?.[1] ?? null;
+
+/** Phone and WhatsApp columns (older templates, other sheets): never read. */
+const PRIVATE_HEADER = /^(phone|mobile|whats ?app|tel|telephone|cell)( number)?$|^show (phone|number)s?$|^share phone$|^phone public$/;
 
 /** Reads CSV text into rows of cells: commas, semicolons or tabs; "quoted, cells" and line breaks in quotes kept. */
 export function readCsv(text: string): string[][] {
@@ -182,18 +180,12 @@ export function matchPhotos(fileNames: string[], cards: Pick<SpeakerCardInput, "
   return { matches, unmatched };
 }
 
-/** Phone numbers as written, if they look like one (7 to 20 digits, +, spaces, brackets, dashes). */
-export const phoneValue = (raw: string) => {
-  const v = raw.trim().replace(/[.]/g, " ");
-  return /^\+?[0-9 ()-]{7,20}$/.test(v) ? v : null;
-};
-
-const yes = (v: string) => /^(y|yes|true|1|show|public)$/i.test(v.trim());
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /**
  * Reads the speakers' spreadsheet (saved as CSV). The first row must name the
- * columns (the template's, or close: "Full name", "Twitter", "Mobile"…).
+ * columns (the template's, or close: "Full name", "Twitter", "Organisation"…).
+ * Phone and WhatsApp columns are ignored: speaker cards only show public details.
  * Returns the cards, plus a plain note for every row or value that was left out.
  */
 export function parseSpeakerSheet(text: string): { cards: SpeakerCardInput[]; problems: string[]; missingName: boolean } {
@@ -202,6 +194,9 @@ export function parseSpeakerSheet(text: string): { cards: SpeakerCardInput[]; pr
   if (rows.length === 0) return { cards: [], problems, missingName: false };
   const fields = rows[0].map(fieldFor);
   if (!fields.includes("name")) return { cards: [], problems, missingName: true };
+  if (rows[0].some((h) => PRIVATE_HEADER.test(tidyHeader(h)))) {
+    problems.push("Phone and WhatsApp numbers aren't used on speaker cards, so those columns were ignored.");
+  }
 
   const cards: SpeakerCardInput[] = [];
   const seen = new Set<string>();
@@ -214,8 +209,7 @@ export function parseSpeakerSheet(text: string): { cards: SpeakerCardInput[]; pr
       return;
     }
     const card: SpeakerCardInput = {
-      name, email: null, title: null, organization: null, bio: null, photo: null, phone: null, whatsapp: null,
-      show_phone: yes(get("show_phone")), linkedin: null, x: null, instagram: null, facebook: null, tiktok: null, website: null,
+      name, email: null, title: null, organization: null, bio: null, photo: null, linkedin: null, x: null, instagram: null, facebook: null, tiktok: null, website: null,
     };
     const email = get("email").toLowerCase();
     if (email) {
@@ -230,12 +224,6 @@ export function parseSpeakerSheet(text: string): { cards: SpeakerCardInput[]; pr
     card.title = get("title").slice(0, 100) || null;
     card.organization = get("organization").slice(0, 100) || null;
     card.bio = get("bio").slice(0, 500) || null;
-    for (const f of ["phone", "whatsapp"] as const) {
-      const raw = get(f);
-      if (!raw) continue;
-      card[f] = phoneValue(raw);
-      if (!card[f]) problems.push(`${name}: "${raw}" doesn't look like a phone number, so it was left out.`);
-    }
     for (const f of ["linkedin", "x", "instagram", "facebook", "tiktok"] as const) {
       const raw = get(f);
       if (!raw) continue;

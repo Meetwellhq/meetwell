@@ -13,7 +13,7 @@ const mail = (
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy notice" updated="November 13, 2026">
+    <LegalPage title="Privacy notice" updated="December 2, 2026">
       <section>
         <p>
           This notice explains what personal data {APP_NAME} collects, why, and the rights you have. We follow the
@@ -72,9 +72,11 @@ export default function PrivacyPage() {
         </p>
         <p className="mt-3">
           <strong>If you speak at a partner&apos;s event</strong>, the organiser may add a speaker card for you from their
-          own speaker list: your name, title, organisation, photo, email, social media links and, only where they mark it,
-          your phone or WhatsApp number. The organiser confirms you agreed to this, and we keep a record of who confirmed it
-          and when. The card is public on the event page and at its own link. If we have your email, we tell you, with links
+          own speaker list, using only details you already share publicly: your name, title, organisation, photo, bio, website
+          and social media links. We don&apos;t take phone or WhatsApp numbers for speaker cards. The organiser may also give us
+          your email so we can tell you about the card; it is never shown on the card. The organiser confirms you agreed to
+          this, and we keep a record of who confirmed it and when. The card is public on the event page and at its own link.
+          If we have your email, we tell you, with links
           to see your card, take it over with your own account, or remove it in one click. You can also ask us to remove it at
           any time.
         </p>
