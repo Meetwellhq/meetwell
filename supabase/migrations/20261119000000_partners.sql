@@ -1,5 +1,5 @@
--- Partners (step 1: links and tracking, no money yet). An event platform such
--- as ThinkUX gets an invite link, meetwell.me/join?partner=<slug>. People who
+-- Partners (step 1: links and tracking, no money yet). An event platform
+-- gets an invite link, meetwell.me/join?partner=<slug>. People who
 -- sign up through it count as "joined through" that partner, for good, and the
 -- link works as an invite during the private beta (up to max_signups people).
 -- People on the partner's team (partner_members) see a partner page with who

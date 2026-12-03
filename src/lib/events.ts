@@ -9,7 +9,7 @@ import { getSiteUrl } from "./config";
 /** Event links use the same shape the database checks: lowercase letters, numbers and single dashes. */
 export const EVENT_SLUG = /^[a-z0-9][a-z0-9-]{1,58}[a-z0-9]$/;
 
-/** Turn a name into a link name: "Think UX!" → "think-ux" (partners and events). */
+/** Turn a name into a link name: "Tech Day!" → "tech-day" (partners and events). */
 export function linkName(value: string) {
   return value
     .toLowerCase()
